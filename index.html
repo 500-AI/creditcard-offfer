@@ -1,0 +1,2087 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>信用卡优惠信息合集 - MVP预览</title>
+<style>
+    :root {
+        --bg: #f5f7fa;
+        --card-bg: #ffffff;
+        --primary: #1677ff;
+        --text: #1f1f1f;
+        --text-secondary: #666;
+        --border: #e8e8e8;
+        --tag-bg: #e6f4ff;
+        --tag-text: #1677ff;
+        --success: #52c41a;
+        --warning: #faad14;
+        --danger: #ff4d4f;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        line-height: 1.6;
+    }
+    .container { max-width: 1200px; margin: 0 auto; padding: 24px 16px; }
+    header {
+        background: linear-gradient(135deg, #1677ff 0%, #4096ff 100%);
+        color: white;
+        padding: 32px 24px;
+        border-radius: 12px;
+        margin-bottom: 24px;
+    }
+    header h1 { font-size: 24px; margin-bottom: 8px; }
+    header p { opacity: 0.85; font-size: 14px; }
+    .stats {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 12px;
+        margin-bottom: 24px;
+    }
+    .stat-card {
+        background: var(--card-bg);
+        border-radius: 10px;
+        padding: 18px;
+        text-align: center;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+    }
+    .stat-card .num { font-size: 28px; font-weight: 700; color: var(--primary); }
+    .stat-card .label { font-size: 12px; color: var(--text-secondary); margin-top: 4px; }
+    .section {
+        background: var(--card-bg);
+        border-radius: 10px;
+        padding: 24px;
+        margin-bottom: 20px;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+    }
+    .section h2 {
+        font-size: 18px;
+        margin-bottom: 16px;
+        padding-bottom: 10px;
+        border-bottom: 2px solid var(--border);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+    .section h2 .count {
+        background: var(--tag-bg);
+        color: var(--tag-text);
+        font-size: 13px;
+        padding: 2px 10px;
+        border-radius: 20px;
+        font-weight: 500;
+    }
+    .toolbar {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 16px;
+        flex-wrap: wrap;
+        align-items: center;
+    }
+    .search-box {
+        flex: 1;
+        min-width: 200px;
+        padding: 10px 14px;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        font-size: 14px;
+        outline: none;
+        transition: border-color 0.2s;
+    }
+    .search-box:focus { border-color: var(--primary); box-shadow: 0 0 0 2px rgba(22,119,255,0.1); }
+    select.filter-select {
+        padding: 9px 12px;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        font-size: 13px;
+        background: white;
+        cursor: pointer;
+        outline: none;
+    }
+    .tabs {
+        display: flex;
+        gap: 4px;
+        margin-bottom: 16px;
+        flex-wrap: wrap;
+    }
+    .tab {
+        padding: 7px 14px;
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        cursor: pointer;
+        font-size: 13px;
+        background: white;
+        transition: all 0.2s;
+        white-space: nowrap;
+    }
+    .tab.active { background: var(--primary); color: white; border-color: var(--primary); }
+    .tab:hover:not(.active) { border-color: var(--primary); color: var(--primary); }
+
+    .offer-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+        gap: 14px;
+    }
+    .offer-card {
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 16px;
+        background: #fafafa;
+        border-left: 4px solid var(--primary);
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        transition: box-shadow .2s;
+    }
+    .offer-card:hover { box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
+    .offer-card .card-title {
+        font-size: 15px;
+        font-weight: 600;
+        color: var(--text);
+        line-height: 1.4;
+    }
+    .offer-card .card-desc {
+        font-size: 12.5px;
+        color: var(--text-secondary);
+        display: -webkit-box;
+        -webkit-line-clamp: 3;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+    .meta-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+    }
+    .pill {
+        font-size: 11px;
+        padding: 3px 9px;
+        border-radius: 20px;
+        font-weight: 500;
+        white-space: nowrap;
+    }
+    .pill-bank { background: #e6f4ff; color: #1677ff; }
+    .pill-type { background: #fff2e8; color: #ff7a45; }
+    .pill-scene { background: #f6ffed; color: #52c41a; }
+    .pill-threshold { background: #fff1f0; color: #ff4d4f; }
+    .pill-reward { background: #fffbe6; color: #d4b106; }
+    .pill-channel { background: #f9f0ff; color: #722ed1; }
+    .tier-badge {
+        font-size: 11px;
+        padding: 3px 10px;
+        border-radius: 20px;
+        font-weight: 600;
+        white-space: nowrap;
+        align-self: flex-start;
+    }
+    .tier-official { background: #f6ffed; color: #389e0d; border: 1px solid #b7eb8f; }
+    .tier-structured { background: #e6f4ff; color: #1677ff; border: 1px solid #91caff; }
+    .tier-community { background: #fff7e6; color: #d48806; border: 1px solid #ffd591; }
+    .tier-unknown { background: #fff1f0; color: #ff4d4f; border: 1px solid #ffccc7; }
+    .card-footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 11px;
+        color: #999;
+        margin-top: 4px;
+        padding-top: 8px;
+        border-top: 1px dashed var(--border);
+    }
+    .date-row {
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+        font-size: 12px;
+        color: #444;
+        background: #f0f5ff;
+        border-radius: 6px;
+        padding: 8px 10px;
+    }
+    .date-row .date-item b { color: #1677ff; }
+    .date-tag {
+        font-size: 10px;
+        padding: 1px 6px;
+        border-radius: 10px;
+        margin-left: 4px;
+        font-weight: 500;
+    }
+    .date-tag-exact { background: #f6ffed; color: #52c41a; }
+    .date-tag-recurring { background: #e6f4ff; color: #1677ff; }
+    .date-tag-fallback { background: #fff7e6; color: #d48806; }
+    .date-tag-unknown { background: #fff1f0; color: #ff4d4f; }
+    .card-footer a { color: var(--primary); text-decoration: none; }
+    .card-footer a:hover { text-decoration: underline; }
+    .confidence-bar {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+    }
+    .confidence-dot {
+        width: 6px; height: 6px; border-radius: 50%;
+    }
+    .conf-high { background: var(--success); }
+    .conf-mid { background: var(--warning); }
+    .conf-low { background: var(--danger); }
+    .empty-state {
+        text-align: center;
+        padding: 60px 20px;
+        color: var(--text-secondary);
+    }
+</style>
+</head>
+<body>
+<div class="container">
+    <header>
+        <h1>💳 信用卡优惠信息合集 · MVP预览</h1>
+        <p>数据来源：中信银行官方公告(official) / 金投网(structured) / 55信用卡·真人范儿(community) · 已通过来源可信度+规则可溯源性准入过滤</p>
+    </header>
+
+    <div class="stats" id="stats"></div>
+    <div class="tabs" id="tierTabs" style="margin-bottom:8px;"></div>
+
+    <div class="section">
+        <h2>📋 优惠信息列表 <span class="count" id="offerCount">0</span></h2>
+        <div class="toolbar">
+            <input class="search-box" type="text" placeholder="搜索标题/描述/银行..." oninput="renderOffers()" id="searchInput">
+            <select class="filter-select" id="typeFilter" onchange="renderOffers()">
+                <option value="">全部优惠类型</option>
+            </select>
+            <select class="filter-select" id="sceneFilter" onchange="renderOffers()">
+                <option value="">全部消费场景</option>
+            </select>
+            <select class="filter-select" id="sourceFilter" onchange="renderOffers()">
+                <option value="">全部数据来源</option>
+            </select>
+        </div>
+        <div class="tabs" id="bankTabs"></div>
+        <div class="offer-grid" id="offerGrid"></div>
+    </div>
+</div>
+
+<script>
+let allOffers = [];
+let currentBank = '';
+let currentTier = '';
+
+const TIER_LABEL = { official: '🏛️ 银行官方', structured: '📋 结构化专业站点', community: '💬 社区/自媒体聚合', unknown: '❓ 来源不明' };
+const TIER_CLASS = { official: 'tier-official', structured: 'tier-structured', community: 'tier-community', unknown: 'tier-unknown' };
+
+// 数据已内嵌，无需fetch，双击本文件即可在浏览器直接打开使用
+const OFFER_DATA = {
+  "generated_at": "2026-07-28T20:08:18.513117",
+  "total": 54,
+  "items": [
+    {
+      "title": "华夏信用卡绑定微信支付享海底捞立减优惠",
+      "source": "金投网信用卡频道",
+      "source_url": "https://credit.cngold.org/s/t2912766",
+      "fetch_time": "2026-07-28T20:07:41.431684",
+      "bank": "华夏银行/银联",
+      "card_type": "",
+      "offer_type": "优惠券/权益兑换/满减/立减金/立减",
+      "offer_desc": "华夏信用卡绑定微信支付享海底捞立减优惠，立即办卡，参与优惠！一、活动时间2021年1月18日起至2021年3月31日二、活动内容华夏信用卡持卡人在全国海底捞门店通过微信支付绑定并使用华夏信用卡支付享单笔满300元立减100元优惠。（名额有限，用完即止）三、活动细则1、同一手机号码、同一银行卡号、同一身份证号、同一手机设备，符合其中一个条件者视为同一客户。2、每客户每自然月限享1次优惠，活动期间活动总名额限10万名，名额有限，用完即止。3、该活动仅限客户在微信支付渠道绑定并使用华夏银联标识信用卡参与。4、优惠金额不能兑换现金，优惠名额不能转让，优惠部分不予开具发票。5、因活动名额有限，先到先得，如发生全额退货，仅退还持卡人实际支付金额。且视为已使用该自然月活动参与权益，权益一经使用不可补发，退单后当月无法再参与活动。6、仅堂食可用，其他礼品卡、储值卡、代金券、实体商品均不适用。",
+      "offer_summary": "华夏信用卡绑定微信支付享海底捞立减优惠",
+      "scene": "餐饮",
+      "threshold": "满300元",
+      "reward": "100元",
+      "publish_date": "2026-07-28",
+      "start_date": "2021-01-18",
+      "end_date": "",
+      "valid_period": "2021年1月18日",
+      "date_confidence": "exact",
+      "channel": "微信支付",
+      "is_active": true,
+      "confidence": 1.0,
+      "tags": [
+        "地区:全国",
+        "含完整活动规则"
+      ],
+      "source_tier": "structured",
+      "source_verified_url": true,
+      "rule_traceable": true,
+      "admission_passed": true,
+      "admission_reason": "通过全部准入检查"
+    },
+    {
+      "title": "工行信用卡绑定微信享海底捞立减优惠",
+      "source": "金投网信用卡频道",
+      "source_url": "https://credit.cngold.org/s/t2912674",
+      "fetch_time": "2026-07-28T20:07:41.982014",
+      "bank": "工商银行",
+      "card_type": "",
+      "offer_type": "优惠券/满减/立减金/立减",
+      "offer_desc": "工行信用卡绑定微信享海底捞立减优惠活动内容2020年9月10日00:00起，工银信用卡绑定微信支付享海底捞火锅满300元立减100元优惠。优惠名额共100,000，先到先得，用完即止。活动期间每位持卡人限享1次本活动优惠。注意事项工银信用卡持卡人绑定工银信用卡通过微信支付均可参加活动!海底捞火锅中国大陆共500+家门店均参加爱购海底捞活动!活动期间每位工银信用卡持卡人限享1次优惠，活动期间共100000个名额。名额有限，先到先得!本活动不能购买储值卡及其他有价代金券、不能拆单、不适用于外送服务。* 客户需主动告知店员使用此活动，即可享受优惠。活动细则1、本活动限中国大陆地区发行的工商银行信用卡持卡人参加。2、活动期间持卡人限享1次本活动优惠，同一微信号、同一手机号、同一银行卡、同一身份证号、同一手机设备，符合其中任一条件均视为同一用户。3、享受优惠的订单，如发生全额退款，仅退还客户实际支付金额;如发生部分退货，则按比例退还客户实际支付金额。4、如客户出现违规行为(如虚假交易、作弊、恶意套取现金等)，工商银行有权撤销客户活动参与资格及撤销违规交易，收回已获得的优惠金额，并保留必要时追究法",
+      "offer_summary": "工行信用卡绑定微信享海底捞立减优惠",
+      "scene": "餐饮",
+      "threshold": "满300元",
+      "reward": "100元",
+      "publish_date": "2026-07-28",
+      "start_date": "2020-09-10",
+      "end_date": "",
+      "valid_period": "2020年9月10日",
+      "date_confidence": "exact",
+      "channel": "微信支付",
+      "is_active": true,
+      "confidence": 1.0,
+      "tags": [
+        "地区:全国",
+        "含完整活动规则"
+      ],
+      "source_tier": "structured",
+      "source_verified_url": true,
+      "rule_traceable": true,
+      "admission_passed": true,
+      "admission_reason": "通过全部准入检查"
+    },
+    {
+      "title": "浦发信用卡快捷支付日日返现",
+      "source": "金投网信用卡频道",
+      "source_url": "https://credit.cngold.org/s/t2912785",
+      "fetch_time": "2026-07-28T20:07:40.603638",
+      "bank": "浦发银行",
+      "card_type": "",
+      "offer_type": "权益兑换/返现/刷卡金",
+      "offer_desc": "浦发信用卡快捷支付日日返现一、活动时间：2021年4月15日-2021年6月30日二、活动对象：持有浦发银行个人信用卡账户下浦发信用卡主卡的持卡人（下称“持卡人”）三、活动内容：活动期间，持卡人使用浦发信用卡单笔快捷支付满18元（含），即可获得一次日日返活动权益，获得日日返活动权益后持卡人进入浦大喜奔APP日日返活动专区打开权益即可获得随机刷卡金。每位持卡人每天最多获得一个日日返活动权益，每个活动日（除每周四外）送出100万个日日返活动权益，送完为止，最高588元刷卡金。活动期间每周四送出500万个日日返权益，最高可获得1888元刷卡金。四、活动细则：1. 活动对象为持有浦发银行个人信用卡账户下浦发信用卡主卡的持卡人，附属卡持卡人不参与本活动，附属卡消费将一并计入主卡消费情况。2. 本活动路径为：浦大喜奔APP首页-浦发日日返活动或浦大喜奔APP-搜索-日日返。3. 本次活动期间内，持卡人每日单笔快捷支付满18元（含），即可获得一次日日返活动权益，获得日日返活动权益后持卡人进入浦大喜奔APP日日返活动专区打开权益即可获得随机刷卡金，日日返权益获得后需在当日24点前使用，过期作废。活动期",
+      "offer_summary": "浦发信用卡快捷支付日日返现",
+      "scene": "",
+      "threshold": "满18元",
+      "reward": "",
+      "publish_date": "2026-07-28",
+      "start_date": "2021-04-15",
+      "end_date": "2021-06-30",
+      "valid_period": "2021年4月15日-2021年6月30日",
+      "date_confidence": "exact",
+      "channel": "银行APP",
+      "is_active": true,
+      "confidence": 0.85,
+      "tags": [
+        "地区:全国",
+        "含完整活动规则"
+      ],
+      "source_tier": "structured",
+      "source_verified_url": true,
+      "rule_traceable": true,
+      "admission_passed": true,
+      "admission_reason": "通过全部准入检查"
+    },
+    {
+      "title": "兴业信用卡腾讯视频VIP会员7.7折购 还送Gap优惠券",
+      "source": "金投网信用卡频道",
+      "source_url": "https://credit.cngold.org/s/t2912645",
+      "fetch_time": "2026-07-28T20:07:42.547338",
+      "bank": "兴业银行",
+      "card_type": "",
+      "offer_type": "优惠券/折扣/权益兑换",
+      "offer_desc": "买一赠一，腾讯视频VIP会员超低价特卖，还送Gap优惠券！尽在兴业信用卡！一、活动对象：兴业银行信用卡正常持卡客户二、活动内容： 持卡人可以上述优惠价格超值购买腾讯视频VIP会员，每买一份会员即可获赠一张Gap 8.5折优惠券，单一客户可获赠多张优惠券（限量4000份，先到先得）：商品1：1个月腾讯视频VIP会员，送Gap85折优惠券；商品2：3个月腾讯视频VIP会员，送Gap85折优惠券；商品3：12个月腾讯视频VIP会员，送Gap85折优惠券。Gap优惠券有效期至2021年2月28日，须在有效期内使用。三、购买路径： 登录好兴动APP——兴动商城——权益商城——娱乐版块，选择商品立即购买四、特别说明 视频会员具体服务内容以腾讯官网宣告为准。五、服务流程 1、购买时，请务必在“会员账号”栏位正确填写腾讯视频会员账号，腾讯视频会员账号为：QQ号、微信绑定的手机号或微信账号（查看方式：微信—我—“微信号”），为保证充值到账的成功率，建议预留QQ号或手机号2、腾讯视频会员权益将于成功购买后的2个工作日内，由供应商直接充值到持卡人购买时预留的“会员账号”中。3、Gap85折优惠券将于成功购买",
+      "offer_summary": "兴业信用卡腾讯视频VIP会员7.7折购 还送Gap优惠券",
+      "scene": "话费",
+      "threshold": "",
+      "reward": "",
+      "publish_date": "2026-07-28",
+      "start_date": "2021-02-28",
+      "end_date": "",
+      "valid_period": "2021年2月28日",
+      "date_confidence": "exact",
+      "channel": "银行APP",
+      "is_active": true,
+      "confidence": 0.85,
+      "tags": [
+        "地区:全国",
+        "含完整活动规则",
+        "多源印证:金投网信用卡频道"
+      ],
+      "source_tier": "structured",
+      "source_verified_url": true,
+      "rule_traceable": true,
+      "admission_passed": true,
+      "admission_reason": "通过全部准入检查"
+    },
+    {
+      "title": "兴业信用卡爱奇艺VIP黄金会员7.6折特惠购",
+      "source": "金投网信用卡频道",
+      "source_url": "https://credit.cngold.org/s/t2912547",
+      "fetch_time": "2026-07-28T20:07:43.195542",
+      "bank": "兴业银行",
+      "card_type": "",
+      "offer_type": "权益兑换",
+      "offer_desc": "一、活动对象：兴业银行信用卡正常持卡客户二、活动内容： 持卡人可以下述优惠价格超值购买爱奇艺VIP黄金会员：商品1：1个月爱奇艺VIP黄金会员，须自购买成功之日起6个月内完成激活；商品2：3个月爱奇艺VIP黄金会员，须自购买成功之日起6个月内完成激活；商品3：12个月爱奇艺VIP黄金会员， 须自购买成功之日起6个月内完成激活。三、购买路径： 登录好兴动APP——兴动商城——权益商城——娱乐版块，选择商品立即购买 四、特别说明 会员具体服务内容以爱奇艺官网宣告为准。五、服务流程 1、购买成功的客户将于2个工作日内，通过订购时登记的手机收到服务商发送的会员兑换码短信。2、客户自行进行会员兑换激活，可通过以下两个渠道：（1）电脑端：打开充值地址（https://vip.iqiyi.com/jihuoma.html）→输入激活码/兑换码→输入验证码，点击立即激活→激活成功！（2）公众号：关注“爱奇艺VIP”微信公众号→选择【呼叫小蜜】—【开通会员】→登录会员账号→在页面右上角选择【会员卡激活】→输入激活码→点击【立即激活】。六、服务细则 1、除本行标准公务卡、外币单币种信用卡外，本行其他信用卡",
+      "offer_summary": "兴业信用卡爱奇艺VIP黄金会员7.6折特惠购",
+      "scene": "话费",
+      "threshold": "",
+      "reward": "",
+      "publish_date": "2026-07-28",
+      "start_date": "",
+      "end_date": "",
+      "valid_period": "长期有效",
+      "date_confidence": "recurring",
+      "channel": "银行APP",
+      "is_active": true,
+      "confidence": 0.85,
+      "tags": [
+        "地区:全国",
+        "含完整活动规则"
+      ],
+      "source_tier": "structured",
+      "source_verified_url": true,
+      "rule_traceable": true,
+      "admission_passed": true,
+      "admission_reason": "通过全部准入检查"
+    },
+    {
+      "title": "平安信用卡加油低至95折！",
+      "source": "金投网信用卡频道",
+      "source_url": "https://credit.cngold.org/s/t2271687",
+      "fetch_time": "2026-07-28T20:07:47.127531",
+      "bank": "平安银行",
+      "card_type": "",
+      "offer_type": "折扣",
+      "offer_desc": "平安信用卡加油低至95折！信用卡活动时间：长期有效平安信用卡加油低至95折！平安银行享受全国32大城市3500余座中石化、中石油指定加油站加油优惠！优惠活动对象：平安银行信用卡",
+      "offer_summary": "平安信用卡加油低至95折！",
+      "scene": "加油",
+      "threshold": "",
+      "reward": "",
+      "publish_date": "2026-07-28",
+      "start_date": "",
+      "end_date": "",
+      "valid_period": "长期有效",
+      "date_confidence": "recurring",
+      "channel": "",
+      "is_active": true,
+      "confidence": 0.85,
+      "tags": [
+        "地区:全国",
+        "含完整活动规则"
+      ],
+      "source_tier": "structured",
+      "source_verified_url": true,
+      "rule_traceable": true,
+      "admission_passed": true,
+      "admission_reason": "通过全部准入检查"
+    },
+    {
+      "title": "办招行哔哩哔哩花嫁联名卡领三重惊喜",
+      "source": "金投网信用卡频道",
+      "source_url": "https://credit.cngold.org/s/t2912408",
+      "fetch_time": "2026-07-28T20:07:55.732888",
+      "bank": "招商银行",
+      "card_type": "",
+      "offer_type": "新户礼",
+      "offer_desc": "即日起，新户申请招行哔哩哔哩花嫁联名卡，并完成1笔支付满188元即可开启三重惊喜。",
+      "offer_summary": "办招行哔哩哔哩花嫁联名卡领三重惊喜",
+      "scene": "",
+      "threshold": "满188元",
+      "reward": "",
+      "publish_date": "2026-07-28",
+      "start_date": "",
+      "end_date": "",
+      "valid_period": "长期有效",
+      "date_confidence": "recurring",
+      "channel": "",
+      "is_active": true,
+      "confidence": 0.85,
+      "tags": [
+        "地区:全国"
+      ],
+      "source_tier": "structured",
+      "source_verified_url": true,
+      "rule_traceable": true,
+      "admission_passed": true,
+      "admission_reason": "通过全部准入检查"
+    },
+    {
+      "title": "办招行《魔兽世界》联名借记卡 领新户专享礼包",
+      "source": "金投网信用卡频道",
+      "source_url": "https://credit.cngold.org/s/t2912407",
+      "fetch_time": "2026-07-28T20:07:59.950376",
+      "bank": "招商银行",
+      "card_type": "",
+      "offer_type": "抽奖/新户礼",
+      "offer_desc": "招行《魔兽世界》联名借记卡新客户，成功申请、领卡，并单笔交易满188元，即可领取魔兽世界联名卡新户专享礼包，包括30暴雪游戏点数及《魔兽世界》虚拟商品抽奖礼包！",
+      "offer_summary": "办招行《魔兽世界》联名借记卡 领新户专享礼包",
+      "scene": "",
+      "threshold": "满188元",
+      "reward": "",
+      "publish_date": "2026-07-28",
+      "start_date": "",
+      "end_date": "",
+      "valid_period": "长期有效",
+      "date_confidence": "recurring",
+      "channel": "",
+      "is_active": true,
+      "confidence": 0.85,
+      "tags": [
+        "地区:全国"
+      ],
+      "source_tier": "structured",
+      "source_verified_url": true,
+      "rule_traceable": true,
+      "admission_passed": true,
+      "admission_reason": "通过全部准入检查"
+    },
+    {
+      "title": "银联工行卡超值优惠活动",
+      "source": "金投网信用卡频道",
+      "source_url": "https://credit.cngold.org/s/t1060875",
+      "fetch_time": "2026-07-28T20:08:05.159452",
+      "bank": "工商银行/银联",
+      "card_type": "",
+      "offer_type": "折扣",
+      "offer_desc": "活动内容：持工商银行发行的银联品牌信用卡自2011年7月1日起通过银联网络签账，在香港时代广场、台北101购物中心、东京三越百货、首尔新世界百货、新加坡高岛屋百货、巴黎老佛爷百货、法兰克福Kaufhof百货、米兰文艺复兴百货、夏威夷DFS环球免税店、迪拜购物中心十大购物胜地享受超值优惠。全球十大购物胜地，尊荣礼遇为您绽放！环球购物 纵揽亚洲时尚、欧美风潮、中东格调超值特惠 尽享名品折扣限量好礼 知名设计师珍藏版“爱的手信”购物袋独享便捷 免收货币转换费参加卡种：工商银行发行的银联品牌信用卡，购物时以该卡通过银联网络签账。活动时间：2011年7月1日起全球同步启动，各门店活动时间详见活动网站。",
+      "offer_summary": "银联工行卡超值优惠活动",
+      "scene": "购物",
+      "threshold": "",
+      "reward": "",
+      "publish_date": "2026-07-28",
+      "start_date": "2011-07-01",
+      "end_date": "",
+      "valid_period": "2011年7月1日",
+      "date_confidence": "exact",
+      "channel": "",
+      "is_active": true,
+      "confidence": 0.85,
+      "tags": [
+        "地区:全国",
+        "含完整活动规则"
+      ],
+      "source_tier": "structured",
+      "source_verified_url": true,
+      "rule_traceable": true,
+      "admission_passed": true,
+      "admission_reason": "通过全部准入检查"
+    },
+    {
+      "title": "平安信用卡加油88折",
+      "source": "金投网信用卡频道",
+      "source_url": "https://credit.cngold.org/s/t2912463",
+      "fetch_time": "2026-07-28T20:07:43.813360",
+      "bank": "平安银行",
+      "card_type": "",
+      "offer_type": "",
+      "offer_desc": "活动期间内，平安车主卡持卡人满足指定条件可享加油88折优惠。",
+      "offer_summary": "平安信用卡加油88折",
+      "scene": "加油",
+      "threshold": "",
+      "reward": "",
+      "publish_date": "2026-07-28",
+      "start_date": "",
+      "end_date": "",
+      "valid_period": "长期有效",
+      "date_confidence": "recurring",
+      "channel": "",
+      "is_active": true,
+      "confidence": 0.7,
+      "tags": [
+        "地区:全国"
+      ],
+      "source_tier": "structured",
+      "source_verified_url": true,
+      "rule_traceable": true,
+      "admission_passed": true,
+      "admission_reason": "通过全部准入检查"
+    },
+    {
+      "title": "平安指定信用卡享星级酒店自助餐买一赠一",
+      "source": "金投网信用卡频道",
+      "source_url": "https://credit.cngold.org/s/t2271699",
+      "fetch_time": "2026-07-28T20:07:45.618337",
+      "bank": "平安银行",
+      "card_type": "",
+      "offer_type": "",
+      "offer_desc": "与平安信用卡一起体验全球精彩！四重优惠，贴心照顾，平安信用卡，真的不一样。星级酒店自助餐买一赠一优惠活动内容：平安指定信用卡享星级酒店自助餐买一赠一，饕餮美食当前，快来犒赏您的味蕾吧。",
+      "offer_summary": "平安指定信用卡享星级酒店自助餐买一赠一",
+      "scene": "餐饮",
+      "threshold": "",
+      "reward": "",
+      "publish_date": "2026-07-28",
+      "start_date": "",
+      "end_date": "",
+      "valid_period": "长期有效",
+      "date_confidence": "recurring",
+      "channel": "",
+      "is_active": true,
+      "confidence": 0.7,
+      "tags": [
+        "地区:全国",
+        "含完整活动规则"
+      ],
+      "source_tier": "structured",
+      "source_verified_url": true,
+      "rule_traceable": true,
+      "admission_passed": true,
+      "admission_reason": "通过全部准入检查"
+    },
+    {
+      "title": "平安信用卡购爱星期三尽享网上购物超值优惠",
+      "source": "金投网信用卡频道",
+      "source_url": "https://credit.cngold.org/s/t2133961",
+      "fetch_time": "2026-07-28T20:07:53.451567",
+      "bank": "平安银行",
+      "card_type": "",
+      "offer_type": "",
+      "offer_desc": "购爱星期三，每周三用平安信用卡网上购物，尽享超值优惠！",
+      "offer_summary": "平安信用卡购爱星期三尽享网上购物超值优惠",
+      "scene": "购物",
+      "threshold": "",
+      "reward": "",
+      "publish_date": "2026-07-28",
+      "start_date": "",
+      "end_date": "",
+      "valid_period": "长期有效",
+      "date_confidence": "recurring",
+      "channel": "",
+      "is_active": true,
+      "confidence": 0.7,
+      "tags": [
+        "地区:全国"
+      ],
+      "source_tier": "structured",
+      "source_verified_url": true,
+      "rule_traceable": true,
+      "admission_passed": true,
+      "admission_reason": "通过全部准入检查"
+    },
+    {
+      "title": "办招行VIPKID联名借记卡 领新户好礼",
+      "source": "金投网信用卡频道",
+      "source_url": "https://credit.cngold.org/s/t2912410",
+      "fetch_time": "2026-07-28T20:07:53.997701",
+      "bank": "招商银行",
+      "card_type": "",
+      "offer_type": "优惠券/新户礼/满减",
+      "offer_desc": "办理招行VIPKID联名借记卡，即可领取限量版联名儿童保温杯、VIPKID专享课程满减券等好礼。",
+      "offer_summary": "办招行VIPKID联名借记卡 领新户好礼",
+      "scene": "",
+      "threshold": "",
+      "reward": "",
+      "publish_date": "2026-07-28",
+      "start_date": "",
+      "end_date": "",
+      "valid_period": "长期有效",
+      "date_confidence": "recurring",
+      "channel": "",
+      "is_active": true,
+      "confidence": 0.7,
+      "tags": [
+        "地区:全国"
+      ],
+      "source_tier": "structured",
+      "source_verified_url": true,
+      "rule_traceable": true,
+      "admission_passed": true,
+      "admission_reason": "通过全部准入检查"
+    },
+    {
+      "title": "光大信用卡 1月白金卡积分日历",
+      "source": "金投网信用卡频道",
+      "source_url": "https://credit.cngold.org/s/t2910751",
+      "fetch_time": "2026-07-28T20:08:07.184690",
+      "bank": "光大银行",
+      "card_type": "",
+      "offer_type": "多倍积分",
+      "offer_desc": "使用您名下中国光大银行白金、钻石（尊尚）、无限信用卡进行可计积分交易可享受双倍积分礼遇。",
+      "offer_summary": "光大信用卡 1月白金卡积分日历",
+      "scene": "",
+      "threshold": "",
+      "reward": "",
+      "publish_date": "2026-07-28",
+      "start_date": "",
+      "end_date": "",
+      "valid_period": "长期有效",
+      "date_confidence": "recurring",
+      "channel": "",
+      "is_active": true,
+      "confidence": 0.7,
+      "tags": [
+        "地区:多地区"
+      ],
+      "source_tier": "structured",
+      "source_verified_url": true,
+      "rule_traceable": true,
+      "admission_passed": true,
+      "admission_reason": "通过全部准入检查"
+    },
+    {
+      "title": "光大电影节 周末看大片刷光大信用卡只需10元",
+      "source": "金投网信用卡频道",
+      "source_url": "https://credit.cngold.org/s/t2217191",
+      "fetch_time": "2026-07-28T20:08:12.036249",
+      "bank": "光大银行",
+      "card_type": "",
+      "offer_type": "",
+      "offer_desc": "刷光大银行信用卡，周末能享10元看大片待遇。据了解，这是光大银行推出的一个贯穿全年、覆盖面广的优惠活动，世贸影城、时代金球、昆山世贸、张家港巨星、环球影城等影院都在优享范围。",
+      "offer_summary": "光大电影节 周末看大片刷光大信用卡只需10元",
+      "scene": "观影",
+      "threshold": "",
+      "reward": "",
+      "publish_date": "2026-07-28",
+      "start_date": "",
+      "end_date": "",
+      "valid_period": "长期有效",
+      "date_confidence": "recurring",
+      "channel": "",
+      "is_active": true,
+      "confidence": 0.7,
+      "tags": [
+        "地区:全国"
+      ],
+      "source_tier": "structured",
+      "source_verified_url": true,
+      "rule_traceable": true,
+      "admission_passed": true,
+      "admission_reason": "通过全部准入检查"
+    },
+    {
+      "title": "光大信用卡观影只需10元还有爆米花、可乐赠送",
+      "source": "金投网信用卡频道",
+      "source_url": "https://credit.cngold.org/s/t2205798",
+      "fetch_time": "2026-07-28T20:08:12.886046",
+      "bank": "光大银行",
+      "card_type": "",
+      "offer_type": "",
+      "offer_desc": "活动银行：光大银行活动地区：河南优惠活动：光大信用卡观影只需10元还有爆米花、可乐赠送活动内容：光大银行信用卡电影季是一个贯穿全年、覆盖全国的优惠活动，其合作影院涵盖了全国一、二、三线城市的数百家影院。以河南为例，像郑州的万达影城、横店影城、奥斯卡影城、中州索克影城、17.5影城以及焦作的九州国际影城、洛阳的广百奥斯卡影城等知名连锁影院都在光大银行信用卡的优享范围。票价打折，视听效果却不打折，10元观影还有爆米花、可乐赠送。光大信用卡持卡用户完全可以尽情享受大牌影院的震撼与舒适。",
+      "offer_summary": "光大信用卡观影只需10元还有爆米花、可乐赠送",
+      "scene": "观影",
+      "threshold": "",
+      "reward": "",
+      "publish_date": "2026-07-28",
+      "start_date": "",
+      "end_date": "",
+      "valid_period": "长期有效",
+      "date_confidence": "recurring",
+      "channel": "",
+      "is_active": true,
+      "confidence": 0.7,
+      "tags": [
+        "地区:全国",
+        "含完整活动规则"
+      ],
+      "source_tier": "structured",
+      "source_verified_url": true,
+      "rule_traceable": true,
+      "admission_passed": true,
+      "admission_reason": "通过全部准入检查"
+    },
+    {
+      "title": "兴业银行信用卡微信支付即享笔笔计积分",
+      "source": "金投网信用卡频道",
+      "source_url": "https://credit.cngold.org/s/t2912287",
+      "fetch_time": "2026-07-28T20:08:14.443843",
+      "bank": "兴业银行",
+      "card_type": "",
+      "offer_type": "",
+      "offer_desc": "活动时间：2019年7月1日起活动对象：兴业银行信用卡主附卡持卡客户（不包含仅持有Pass信用卡、PP视频联名卡、芒果TV联名卡，MAX+信用卡、PASS信用卡校园版、兴动力信用卡校园版、航空卡、腾讯联名卡、天翼联名卡、Visa/Master单币卡的持卡客户）活动内容：2019年7月1日起，持兴业信用卡通过微信支付消费即享笔笔计积分，每位客户每月最高10000分。本活动中的“月”为自然月。活动细则：1、“微信支付”是指通过微信绑定财付通快捷支付的交易；对于根据《兴业银行信用卡积分活动细则》已计积分的财付通快捷支付交易，本活动将不再重复计送。交易统计日期以本行信用卡系统记录的实际交易发生时间为准，预授权交易以预授权完成时间为准。各类交易认定以我行系统数据为准。2、本活动不包含Pass信用卡、PP视频联名卡、芒果TV联名卡，MAX+信用卡、PASS信用卡校园版、兴动力信用卡校园版、航空卡、腾讯联名卡、天翼联名卡及visa/Master单币卡的财付通快捷支付交易。其中Pass信用卡包括以下版面：萌萌信用卡、桃花信用卡、紫藤花信用卡等（其他版面请详询Pass信用卡）。3、活动期间，客户通过微信",
+      "offer_summary": "兴业银行信用卡微信支付即享笔笔计积分",
+      "scene": "境外",
+      "threshold": "",
+      "reward": "",
+      "publish_date": "2026-07-28",
+      "start_date": "2019-07-01",
+      "end_date": "",
+      "valid_period": "2019年7月1日",
+      "date_confidence": "exact",
+      "channel": "微信支付",
+      "is_active": true,
+      "confidence": 0.7,
+      "tags": [
+        "地区:全国",
+        "含完整活动规则"
+      ],
+      "source_tier": "structured",
+      "source_verified_url": true,
+      "rule_traceable": true,
+      "admission_passed": true,
+      "admission_reason": "通过全部准入检查"
+    },
+    {
+      "title": "兴业银行星夜*星座信用卡积分换好礼",
+      "source": "金投网信用卡频道",
+      "source_url": "https://credit.cngold.org/s/t2911964",
+      "fetch_time": "2026-07-28T20:08:16.489729",
+      "bank": "兴业银行",
+      "card_type": "",
+      "offer_type": "权益兑换",
+      "offer_desc": "兴业银行星夜*星座信用卡积分兑换好礼，火象座臻选好礼—同道大叔U型枕和火象星座凉拖。",
+      "offer_summary": "兴业银行星夜*星座信用卡积分换好礼",
+      "scene": "",
+      "threshold": "",
+      "reward": "",
+      "publish_date": "2026-07-28",
+      "start_date": "",
+      "end_date": "",
+      "valid_period": "长期有效",
+      "date_confidence": "recurring",
+      "channel": "",
+      "is_active": true,
+      "confidence": 0.7,
+      "tags": [
+        "地区:全国"
+      ],
+      "source_tier": "structured",
+      "source_verified_url": true,
+      "rule_traceable": true,
+      "admission_passed": true,
+      "admission_reason": "通过全部准入检查"
+    },
+    {
+      "title": "平安@卡挑战你的想象",
+      "source": "金投网信用卡频道",
+      "source_url": "https://credit.cngold.org/s/t2171398",
+      "fetch_time": "2026-07-28T20:07:49.171809",
+      "bank": "平安银行",
+      "card_type": "",
+      "offer_type": "",
+      "offer_desc": "平安银行推出随心定制的信用卡，只需网上操作，简单方便，还在等什么！办卡优惠大放送！",
+      "offer_summary": "平安@卡挑战你的想象",
+      "scene": "",
+      "threshold": "",
+      "reward": "",
+      "publish_date": "2026-07-28",
+      "start_date": "",
+      "end_date": "",
+      "valid_period": "长期有效",
+      "date_confidence": "recurring",
+      "channel": "",
+      "is_active": true,
+      "confidence": 0.55,
+      "tags": [
+        "地区:全国"
+      ],
+      "source_tier": "structured",
+      "source_verified_url": true,
+      "rule_traceable": true,
+      "admission_passed": true,
+      "admission_reason": "通过全部准入检查"
+    },
+    {
+      "title": "招行腾讯视频联名借记卡 刷卡达标送腾讯视频VIP会员",
+      "source": "金投网信用卡频道",
+      "source_url": "https://credit.cngold.org/s/t2912406",
+      "fetch_time": "2026-07-28T20:08:00.996037",
+      "bank": "招商银行",
+      "card_type": "",
+      "offer_type": "",
+      "offer_desc": "活动期间内，办理招商银行腾讯视频联名借记卡，刷卡达标即可领取6个月腾讯视频VIP会员。",
+      "offer_summary": "招行腾讯视频联名借记卡 刷卡达标送腾讯视频VIP会员",
+      "scene": "",
+      "threshold": "",
+      "reward": "",
+      "publish_date": "2026-07-28",
+      "start_date": "",
+      "end_date": "",
+      "valid_period": "长期有效",
+      "date_confidence": "recurring",
+      "channel": "",
+      "is_active": true,
+      "confidence": 0.55,
+      "tags": [
+        "地区:全国"
+      ],
+      "source_tier": "structured",
+      "source_verified_url": true,
+      "rule_traceable": true,
+      "admission_passed": true,
+      "admission_reason": "通过全部准入检查"
+    },
+    {
+      "title": "办理招行大卫贝恩联名卡 领双重好礼",
+      "source": "金投网信用卡频道",
+      "source_url": "https://credit.cngold.org/s/t2912397",
+      "fetch_time": "2026-07-28T20:08:01.618967",
+      "bank": "招商银行",
+      "card_type": "",
+      "offer_type": "",
+      "offer_desc": "招行新用户办理大卫贝肯联名卡，开户并激活后，只要体验招商银行的任意金额朝朝盈产品（最小0.01元），就可以获得限量版大卫贝肯联名保温杯1个。",
+      "offer_summary": "办理招行大卫贝恩联名卡 领双重好礼",
+      "scene": "",
+      "threshold": "",
+      "reward": "",
+      "publish_date": "2026-07-28",
+      "start_date": "",
+      "end_date": "",
+      "valid_period": "长期有效",
+      "date_confidence": "recurring",
+      "channel": "",
+      "is_active": true,
+      "confidence": 0.55,
+      "tags": [
+        "地区:全国"
+      ],
+      "source_tier": "structured",
+      "source_verified_url": true,
+      "rule_traceable": true,
+      "admission_passed": true,
+      "admission_reason": "通过全部准入检查"
+    },
+    {
+      "title": "工商银行信用卡助你假期轻松旅行！",
+      "source": "金投网信用卡频道",
+      "source_url": "https://credit.cngold.org/s/t2172085",
+      "fetch_time": "2026-07-28T20:08:03.679149",
+      "bank": "工商银行",
+      "card_type": "",
+      "offer_type": "",
+      "offer_desc": "工商银行信用卡假期轻松旅行，让我们如此快乐！",
+      "offer_summary": "工商银行信用卡助你假期轻松旅行！",
+      "scene": "",
+      "threshold": "",
+      "reward": "",
+      "publish_date": "2026-07-28",
+      "start_date": "",
+      "end_date": "",
+      "valid_period": "长期有效",
+      "date_confidence": "recurring",
+      "channel": "",
+      "is_active": true,
+      "confidence": 0.55,
+      "tags": [
+        "地区:全国"
+      ],
+      "source_tier": "structured",
+      "source_verified_url": true,
+      "rule_traceable": true,
+      "admission_passed": true,
+      "admission_reason": "通过全部准入检查"
+    },
+    {
+      "title": "办光大信用卡 送优酷会员",
+      "source": "金投网信用卡频道",
+      "source_url": "https://credit.cngold.org/s/t2911311",
+      "fetch_time": "2026-07-28T20:08:05.744082",
+      "bank": "光大银行",
+      "card_type": "",
+      "offer_type": "",
+      "offer_desc": "办光大信用卡 送优酷会员",
+      "offer_summary": "办光大信用卡 送优酷会员",
+      "scene": "",
+      "threshold": "",
+      "reward": "",
+      "publish_date": "2026-07-28",
+      "start_date": "",
+      "end_date": "",
+      "valid_period": "长期有效",
+      "date_confidence": "recurring",
+      "channel": "",
+      "is_active": true,
+      "confidence": 0.55,
+      "tags": [
+        "地区:多地区"
+      ],
+      "source_tier": "structured",
+      "source_verified_url": true,
+      "rule_traceable": true,
+      "admission_passed": true,
+      "admission_reason": "通过全部准入检查"
+    },
+    {
+      "title": "刷光大信用卡“惠”动全城",
+      "source": "金投网信用卡频道",
+      "source_url": "https://credit.cngold.org/s/t2499787",
+      "fetch_time": "2026-07-28T20:08:11.249543",
+      "bank": "光大银行",
+      "card_type": "",
+      "offer_type": "",
+      "offer_desc": "刷光大信用卡“惠”动全城。",
+      "offer_summary": "刷光大信用卡“惠”动全城",
+      "scene": "",
+      "threshold": "",
+      "reward": "",
+      "publish_date": "2026-07-28",
+      "start_date": "",
+      "end_date": "",
+      "valid_period": "长期有效",
+      "date_confidence": "recurring",
+      "channel": "",
+      "is_active": true,
+      "confidence": 0.55,
+      "tags": [
+        "地区:全国"
+      ],
+      "source_tier": "structured",
+      "source_verified_url": true,
+      "rule_traceable": true,
+      "admission_passed": true,
+      "admission_reason": "通过全部准入检查"
+    },
+    {
+      "title": "2026-7-28日周二刷卡指南",
+      "source": "真人范儿",
+      "source_url": "https://www.zrfan.com/8815.html",
+      "fetch_time": "2026-07-28T20:08:18.487665",
+      "bank": "兴业银行/农业银行/浦发银行",
+      "card_type": "",
+      "offer_type": "优惠券",
+      "offer_desc": "提醒兴业10点6元饮品；浦发10点50元消费券；农行抖音日 特别活动 兴业银行x6元饮品： 周二10点起，兴业生活APP-搜索-6元喝饮品，可6元购星巴克礼包券（限量，咖啡类奶茶类各1次，续期至12月31日截止） 本月还有霸王茶姬、tims、茉莉奶白、奈雪... NEW 22 小时前 2026-7-28日周二刷卡指南已关闭评论",
+      "offer_summary": "2026-7-28日周二刷卡指南",
+      "scene": "餐饮",
+      "threshold": "",
+      "reward": "",
+      "publish_date": "2026-07-27",
+      "start_date": "",
+      "end_date": "2026-12-31",
+      "valid_period": "至12月31日",
+      "date_confidence": "exact",
+      "channel": "银行APP",
+      "is_active": true,
+      "confidence": 0.85,
+      "tags": [
+        "每日刷卡指南"
+      ],
+      "source_tier": "community",
+      "source_verified_url": true,
+      "rule_traceable": true,
+      "admission_passed": true,
+      "admission_reason": "通过全部准入检查"
+    },
+    {
+      "title": "2026-7-27日周一刷卡指南",
+      "source": "真人范儿",
+      "source_url": "https://www.zrfan.com/8814.html",
+      "fetch_time": "2026-07-28T20:08:18.488305",
+      "bank": "农业银行/浙商银行/浦发银行",
+      "card_type": "",
+      "offer_type": "优惠券/折扣/满减/返现/刷卡金",
+      "offer_desc": "提醒浦发10点京东联名卡满减；浙商9点咖啡日、5折卡券；农行返20元、8点星巴克 特别活动 农业银行x星巴克： 周一8点起，上月1日-25日消费满5k元，农行APP-信用卡-优惠，可领星巴克满40元返10元刷卡金券（限量，续期至9月30日截止） 农业银行x... NEW 07月26日 2026-7-27日周一刷卡指南已关闭评论",
+      "offer_summary": "2026-7-27日周一刷卡指南",
+      "scene": "电商/餐饮",
+      "threshold": "满5元",
+      "reward": "20元",
+      "publish_date": "2026-07-26",
+      "start_date": "",
+      "end_date": "2026-09-30",
+      "valid_period": "至9月30日",
+      "date_confidence": "exact",
+      "channel": "银行APP",
+      "is_active": true,
+      "confidence": 1.0,
+      "tags": [
+        "每日刷卡指南"
+      ],
+      "source_tier": "community",
+      "source_verified_url": true,
+      "rule_traceable": true,
+      "admission_passed": true,
+      "admission_reason": "通过全部准入检查"
+    },
+    {
+      "title": "2026-7-26日周日刷卡指南",
+      "source": "真人范儿",
+      "source_url": "https://www.zrfan.com/8813.html",
+      "fetch_time": "2026-07-28T20:08:18.488496",
+      "bank": "民生银行",
+      "card_type": "",
+      "offer_type": "优惠券/折扣/满减",
+      "offer_desc": "提醒民生0点微信支付多种商户满减、10点到店5折 特别活动 民生银行x美团到店： 周日10点起，全民生活APP-惠买单-各种美团到店活动商户页面，可领满30-15元支付券（限量，月1次，续期至7月31日截止） 支付宝APP-搜-支付有礼，每周末领碰一碰红... NEW 07月25日 2026-7-26日周日刷卡指南已关闭评论",
+      "offer_summary": "2026-7-26日周日刷卡指南",
+      "scene": "外卖",
+      "threshold": "满30元",
+      "reward": "",
+      "publish_date": "2026-07-25",
+      "start_date": "",
+      "end_date": "2026-07-31",
+      "valid_period": "至7月31日",
+      "date_confidence": "exact",
+      "channel": "微信支付/支付宝/银行APP",
+      "is_active": true,
+      "confidence": 1.0,
+      "tags": [
+        "每日刷卡指南",
+        "多源印证:真人范儿"
+      ],
+      "source_tier": "community",
+      "source_verified_url": true,
+      "rule_traceable": true,
+      "admission_passed": true,
+      "admission_reason": "通过全部准入检查"
+    },
+    {
+      "title": "2026-7-24日周五刷卡指南",
+      "source": "真人范儿",
+      "source_url": "https://www.zrfan.com/8811.html",
+      "fetch_time": "2026-07-28T20:08:18.488693",
+      "bank": "交通银行/光大银行/广发银行/浦发银行/邮储银行",
+      "card_type": "",
+      "offer_type": "优惠券/折扣/满减",
+      "offer_desc": "提醒浦发10点借记卡肯德基、哈啰、盒马支付券；广发10点饭票5折；光大周五0点星巴克、10点肯德基、电商满减；交行红五；邮储借记卡电商各种减 新增活动 麦当劳x薯条： 麦当劳APP首页-大薯日，每日10点45分领券，7月25日14点-17点到店和店员猜拳... 07月23日 2026-7-24日周五刷卡指南已关闭评论",
+      "offer_summary": "2026-7-24日周五刷卡指南",
+      "scene": "商超/电商/餐饮",
+      "threshold": "",
+      "reward": "",
+      "publish_date": "2026-07-23",
+      "start_date": "",
+      "end_date": "",
+      "valid_period": "每日",
+      "date_confidence": "recurring",
+      "channel": "银行APP",
+      "is_active": true,
+      "confidence": 0.85,
+      "tags": [
+        "每日刷卡指南"
+      ],
+      "source_tier": "community",
+      "source_verified_url": true,
+      "rule_traceable": true,
+      "admission_passed": true,
+      "admission_reason": "通过全部准入检查"
+    },
+    {
+      "title": "2026-7-22日周三刷卡指南",
+      "source": "真人范儿",
+      "source_url": "https://www.zrfan.com/8809.html",
+      "fetch_time": "2026-07-28T20:08:18.488897",
+      "bank": "中国银行/兴业银行/农业银行/浦发银行",
+      "card_type": "",
+      "offer_type": "折扣/满减/立减金/立减",
+      "offer_desc": "提醒浦发10点文旅5折；兴业10点外卖免单；中行10点京东plus卡；农行周三京东日；中移动8点88折； 新增活动 云缴费x随机减： 云缴费使用财富钱包缴纳水电燃费，满50元随机减0.8-8.8元（日6500名额，月3次，8月31日截止） 浦发银行x半价... 07月21日 2026-7-22日周三刷卡指南已关闭评论",
+      "offer_summary": "2026-7-22日周三刷卡指南",
+      "scene": "外卖/生活缴费/电商/餐饮",
+      "threshold": "满50元",
+      "reward": "",
+      "publish_date": "2026-07-21",
+      "start_date": "",
+      "end_date": "",
+      "valid_period": "未标注（以发布日期为准，请点击原文核实）",
+      "date_confidence": "unknown",
+      "channel": "",
+      "is_active": true,
+      "confidence": 1.0,
+      "tags": [
+        "每日刷卡指南"
+      ],
+      "source_tier": "community",
+      "source_verified_url": true,
+      "rule_traceable": true,
+      "admission_passed": true,
+      "admission_reason": "通过全部准入检查"
+    },
+    {
+      "title": "关于开展“新年红消费笔笔减”营销活动相关事宜的公告",
+      "source": "中信银行信用卡中心官网",
+      "source_url": "https://creditcard.ecitic.com/gonggao/news_260716_2.shtml",
+      "fetch_time": "2026-07-28T20:07:39.713393",
+      "bank": "",
+      "card_type": "",
+      "offer_type": "权益兑换/立减金/立减",
+      "offer_desc": "尊敬的客户： 为回馈我行信用卡持卡客户，2025年12月1日至2026年4月30日开展了“新年红消费笔笔减”活动，得到我行客户的大力支持和参与。 根据活动规则，我行将针对参与“新年红消费笔笔减”的客户，赠送10个信用卡活动积分，赠送的活动积分预计将于2026年8月31日前入账。因您已成功参与活动并使用了立减权益，此部分赠送的活动积分预计将于2026年8月31日前进行对应扣除，具体赠送及扣除积分的时间以实际操作为准。 特此公告。",
+      "offer_summary": "关于开展“新年红消费笔笔减”营销活动相关事宜的公告",
+      "scene": "",
+      "threshold": "",
+      "reward": "",
+      "publish_date": "2026-07-16",
+      "start_date": "2025-12-01",
+      "end_date": "2026-04-30",
+      "valid_period": "2025年12月1日至2026年4月30日",
+      "date_confidence": "exact",
+      "channel": "",
+      "is_active": true,
+      "confidence": 0.55,
+      "tags": [
+        "银行官方公告",
+        "多源印证:中信银行信用卡中心官网"
+      ],
+      "source_tier": "official",
+      "source_verified_url": true,
+      "rule_traceable": true,
+      "admission_passed": true,
+      "admission_reason": "通过全部准入检查"
+    },
+    {
+      "title": "关于中信银行厦门航空联名信用卡部分权益调整的公告",
+      "source": "中信银行信用卡中心官网",
+      "source_url": "https://creditcard.ecitic.com/gonggao/news_260511.shtml",
+      "fetch_time": "2026-07-28T20:07:39.769159",
+      "bank": "中信银行/银联",
+      "card_type": "",
+      "offer_type": "权益兑换",
+      "offer_desc": "尊敬的客户： 感谢您长期以来对中信银行信用卡的信任与支持。因联名信用卡合作方厦门航空有限公司（以下简称“厦门航空”）将对其“星鹭用户体系”及“白鹭俱乐部会员体系”进行调整，您所持有的“中信银行厦门航空联名银联尊尚白金卡”（以下简称“尊尚白金卡”）相关权益规则将同步调整，具体如下： 一、“星鹭Pro”会员权益调整：自2026年7月1日0时起，厦门航空“星鹭用户体系”将停止运营，故尊尚白金卡“星鹭Pro”会员权益中，原“额外累积白鹭会员体系定级积分和定级航段”的相关奖励将同步取消，其他权益不受影响。您仍可在权益领取截止日期前按规则领取并使用。 二、“尊享会籍”和“年度嘉赏”权益调整：自2026年7月25日0时起，厦门航空“白鹭俱乐部会员体系”将全面升级，原供尊尚白金卡持卡客户自主选择的“定级航段”权益将等量变更为“定级点数”，对应的权益数量保持不变。 本次权益调整仅涉及以上两项因厦门航空会员体",
+      "offer_summary": "关于中信银行厦门航空联名信用卡部分权益调整的公告",
+      "scene": "",
+      "threshold": "",
+      "reward": "",
+      "publish_date": "2026-05-11",
+      "start_date": "2026-07-01",
+      "end_date": "",
+      "valid_period": "2026年7月1日",
+      "date_confidence": "exact",
+      "channel": "",
+      "is_active": true,
+      "confidence": 0.7,
+      "tags": [
+        "银行官方公告"
+      ],
+      "source_tier": "official",
+      "source_verified_url": true,
+      "rule_traceable": true,
+      "admission_passed": true,
+      "admission_reason": "通过全部准入检查"
+    },
+    {
+      "title": "工行19元立减金",
+      "source": "55信用卡",
+      "source_url": "https://www.55card.cn/chuxuka/icbc/51392.html",
+      "fetch_time": "2026-07-28T20:08:18.000569",
+      "bank": "工商银行",
+      "card_type": "",
+      "offer_type": "满减/立减金/立减",
+      "offer_desc": "1、5月1日-12月31日，支付宝还款，工行储蓄卡满2000随机立减最高8元，每月1次，每日1万名额。 注意：提交后限时随机立减，输密码前显示具体立减金额，如果减的太少，改天再试。…",
+      "offer_summary": "工行19元立减金",
+      "scene": "",
+      "threshold": "满2000元",
+      "reward": "",
+      "publish_date": "2026-05-08",
+      "start_date": "",
+      "end_date": "",
+      "valid_period": "每月",
+      "date_confidence": "recurring",
+      "channel": "支付宝",
+      "is_active": true,
+      "confidence": 0.85,
+      "tags": [
+        "首页精选"
+      ],
+      "source_tier": "community",
+      "source_verified_url": true,
+      "rule_traceable": true,
+      "admission_passed": true,
+      "admission_reason": "通过全部准入检查"
+    },
+    {
+      "title": "支付宝转账13元",
+      "source": "55信用卡",
+      "source_url": "https://www.55card.cn/alipay/51390.html",
+      "fetch_time": "2026-07-28T20:08:18.000664",
+      "bank": "中国银行/工商银行",
+      "card_type": "",
+      "offer_type": "满减/立减金/立减",
+      "offer_desc": "支付宝转账，选择工行储蓄卡满5000-5元，反馈可以2次，中行储蓄卡满5000-3元，反馈可以1次！付款前可见立减优惠！如果不显示立减可以明天再试！ 另外，支付宝收款，工行和中行也…",
+      "offer_summary": "支付宝转账13元",
+      "scene": "",
+      "threshold": "满5000元",
+      "reward": "",
+      "publish_date": "2026-05-08",
+      "start_date": "",
+      "end_date": "",
+      "valid_period": "未标注（以发布日期为准，请点击原文核实）",
+      "date_confidence": "unknown",
+      "channel": "支付宝",
+      "is_active": true,
+      "confidence": 0.85,
+      "tags": [
+        "首页精选"
+      ],
+      "source_tier": "community",
+      "source_verified_url": true,
+      "rule_traceable": true,
+      "admission_passed": true,
+      "admission_reason": "通过全部准入检查"
+    },
+    {
+      "title": "交行2.88元小毛",
+      "source": "55信用卡",
+      "source_url": "https://www.55card.cn/chuxuka/bankcomm/51380.html",
+      "fetch_time": "2026-07-28T20:08:18.000933",
+      "bank": "交通银行",
+      "card_type": "",
+      "offer_type": "优惠券",
+      "offer_desc": "路径：交行APP ☞ 领券中心 ☞ 超值购券1分购2.8（移动或者联通话费满10可用） 每天10点准时抢",
+      "offer_summary": "交行2.88元小毛",
+      "scene": "话费",
+      "threshold": "满10元",
+      "reward": "",
+      "publish_date": "2026-05-07",
+      "start_date": "",
+      "end_date": "",
+      "valid_period": "未标注（以发布日期为准，请点击原文核实）",
+      "date_confidence": "unknown",
+      "channel": "银行APP",
+      "is_active": true,
+      "confidence": 1.0,
+      "tags": [
+        "首页精选"
+      ],
+      "source_tier": "community",
+      "source_verified_url": true,
+      "rule_traceable": true,
+      "admission_passed": true,
+      "admission_reason": "通过全部准入检查"
+    },
+    {
+      "title": "中信刷卡达标最高得600元（特邀）",
+      "source": "55信用卡",
+      "source_url": "https://www.55card.cn/creditcard/citicbankcreditcard/51373.html",
+      "fetch_time": "2026-07-28T20:08:18.001275",
+      "bank": "中信银行",
+      "card_type": "",
+      "offer_type": "返现/刷卡金",
+      "offer_desc": "特邀活动 ☞ 精彩刷立兑 ☞ 动卡空间看下自己受邀吗 消费满4W开始排名，最高600刷卡金 能刷多的可以叠加航司卡及酒店联名卡和悦卡 缩水了，之前都是800刷卡金的",
+      "offer_summary": "中信刷卡达标最高得600元（特邀）",
+      "scene": "",
+      "threshold": "满4元",
+      "reward": "",
+      "publish_date": "2026-05-07",
+      "start_date": "",
+      "end_date": "",
+      "valid_period": "未标注（以发布日期为准，请点击原文核实）",
+      "date_confidence": "unknown",
+      "channel": "银行APP",
+      "is_active": true,
+      "confidence": 0.85,
+      "tags": [
+        "首页精选"
+      ],
+      "source_tier": "community",
+      "source_verified_url": true,
+      "rule_traceable": true,
+      "admission_passed": true,
+      "admission_reason": "通过全部准入检查"
+    },
+    {
+      "title": "邮储常规活动30毛",
+      "source": "55信用卡",
+      "source_url": "https://www.55card.cn/chuxuka/psbc/51356.html",
+      "fetch_time": "2026-07-28T20:08:18.001744",
+      "bank": "邮储银行",
+      "card_type": "",
+      "offer_type": "满减/立减金/立减",
+      "offer_desc": "邮储云网笔笔减（满5立减1元) 目前活动至26年9月13日 还有机会撸25-30（日限3次；月限5次） 可以购买京东E卡 ☞ 京东有礼购5元E卡 ☞ 提交不支付 ☞ 再去京东APP…",
+      "offer_summary": "邮储常规活动30毛",
+      "scene": "电商",
+      "threshold": "满5元",
+      "reward": "1元",
+      "publish_date": "2026-05-06",
+      "start_date": "",
+      "end_date": "2026-09-13",
+      "valid_period": "至26年9月13日",
+      "date_confidence": "exact",
+      "channel": "银行APP",
+      "is_active": true,
+      "confidence": 1.0,
+      "tags": [
+        "首页精选"
+      ],
+      "source_tier": "community",
+      "source_verified_url": true,
+      "rule_traceable": true,
+      "admission_passed": true,
+      "admission_reason": "通过全部准入检查"
+    },
+    {
+      "title": "中行转账得9元",
+      "source": "55信用卡",
+      "source_url": "https://www.55card.cn/chuxuka/boc/51360.html",
+      "fetch_time": "2026-07-28T20:08:18.001504",
+      "bank": "中国银行",
+      "card_type": "",
+      "offer_type": "立减金/立减",
+      "offer_desc": "ZFB转5000 ☞ 中行CXK立减3元 ☞ 限3次",
+      "offer_summary": "中行转账得9元",
+      "scene": "",
+      "threshold": "",
+      "reward": "3元",
+      "publish_date": "2026-05-06",
+      "start_date": "",
+      "end_date": "",
+      "valid_period": "未标注（以发布日期为准，请点击原文核实）",
+      "date_confidence": "unknown",
+      "channel": "",
+      "is_active": true,
+      "confidence": 0.85,
+      "tags": [
+        "首页精选"
+      ],
+      "source_tier": "community",
+      "source_verified_url": true,
+      "rule_traceable": true,
+      "admission_passed": true,
+      "admission_reason": "通过全部准入检查"
+    },
+    {
+      "title": "运通3700羊毛",
+      "source": "55信用卡",
+      "source_url": "https://www.55card.cn/shequ/51358.html",
+      "fetch_time": "2026-07-28T20:08:18.001623",
+      "bank": "",
+      "card_type": "",
+      "offer_type": "满减/立减金/立减",
+      "offer_desc": "点击运通礼遇报名参与 运通卡VX、ZFB消费满13700有机会抽到3700立减金 境外消费3万、5万、15万分别获得288、588、1188立减金 刚需必冲",
+      "offer_summary": "运通3700羊毛",
+      "scene": "境外",
+      "threshold": "满13700元",
+      "reward": "",
+      "publish_date": "2026-05-06",
+      "start_date": "",
+      "end_date": "",
+      "valid_period": "未标注（以发布日期为准，请点击原文核实）",
+      "date_confidence": "unknown",
+      "channel": "",
+      "is_active": true,
+      "confidence": 0.85,
+      "tags": [
+        "首页精选"
+      ],
+      "source_tier": "community",
+      "source_verified_url": true,
+      "rule_traceable": true,
+      "admission_passed": true,
+      "admission_reason": "通过全部准入检查"
+    },
+    {
+      "title": "恒丰银行必撸6元",
+      "source": "55信用卡",
+      "source_url": "https://www.55card.cn/shequ/51354.html",
+      "fetch_time": "2026-07-28T20:08:18.001876",
+      "bank": "银联",
+      "card_type": "",
+      "offer_type": "",
+      "offer_desc": "云闪付搜索“恒丰悦生活 ” ☞ 两个活动 ①云闪付被扫满10-3 ②缴费满10-3",
+      "offer_summary": "恒丰银行必撸6元",
+      "scene": "",
+      "threshold": "满10元",
+      "reward": "",
+      "publish_date": "2026-05-06",
+      "start_date": "",
+      "end_date": "",
+      "valid_period": "未标注（以发布日期为准，请点击原文核实）",
+      "date_confidence": "unknown",
+      "channel": "云闪付",
+      "is_active": true,
+      "confidence": 0.7,
+      "tags": [
+        "首页精选"
+      ],
+      "source_tier": "community",
+      "source_verified_url": true,
+      "rule_traceable": true,
+      "admission_passed": true,
+      "admission_reason": "通过全部准入检查"
+    },
+    {
+      "title": "中行还款立减（西藏）",
+      "source": "55信用卡",
+      "source_url": "https://www.55card.cn/chuxuka/boc/51344.html",
+      "fetch_time": "2026-07-28T20:08:18.002227",
+      "bank": "中国银行",
+      "card_type": "",
+      "offer_type": "立减金/立减",
+      "offer_desc": "还是西藏中行活动 可以开西藏二类卡参加活动 本月还可以撸！ 微信还款1w立减20左右；还款2000立减6元左右（可以卡余额）",
+      "offer_summary": "中行还款立减（西藏）",
+      "scene": "",
+      "threshold": "",
+      "reward": "6元",
+      "publish_date": "2026-05-05",
+      "start_date": "",
+      "end_date": "",
+      "valid_period": "未标注（以发布日期为准，请点击原文核实）",
+      "date_confidence": "unknown",
+      "channel": "",
+      "is_active": true,
+      "confidence": 0.85,
+      "tags": [
+        "首页精选"
+      ],
+      "source_tier": "community",
+      "source_verified_url": true,
+      "rule_traceable": true,
+      "admission_passed": true,
+      "admission_reason": "通过全部准入检查"
+    },
+    {
+      "title": "建行多个必撸活动合集",
+      "source": "55信用卡",
+      "source_url": "https://www.55card.cn/chuxuka/ccb/51340.html",
+      "fetch_time": "2026-07-28T20:08:18.002438",
+      "bank": "建设银行/银联",
+      "card_type": "",
+      "offer_type": "",
+      "offer_desc": "云闪付APP ☞ 搜索“建行” ☞ 2个借记卡活动+1个信用卡活动 新的一季度继续撸！ 玩法：每个都是月限参与4次（拿满8块） 建行手机银行的借记卡+信用卡活动玩法 储蓄卡，适合0…",
+      "offer_summary": "建行多个必撸活动合集",
+      "scene": "",
+      "threshold": "满8元",
+      "reward": "",
+      "publish_date": "2026-05-05",
+      "start_date": "",
+      "end_date": "",
+      "valid_period": "未标注（以发布日期为准，请点击原文核实）",
+      "date_confidence": "unknown",
+      "channel": "云闪付/银行APP",
+      "is_active": true,
+      "confidence": 0.7,
+      "tags": [
+        "首页精选"
+      ],
+      "source_tier": "community",
+      "source_verified_url": true,
+      "rule_traceable": true,
+      "admission_passed": true,
+      "admission_reason": "通过全部准入检查"
+    },
+    {
+      "title": "京东抽迪士尼门票",
+      "source": "55信用卡",
+      "source_url": "https://www.55card.cn/shequ/51331.html",
+      "fetch_time": "2026-07-28T20:08:18.002714",
+      "bank": "",
+      "card_type": "",
+      "offer_type": "折扣",
+      "offer_desc": "京东抽迪士尼门票 滑到下面抽免单，每日4次机会，截止到5月6日。",
+      "offer_summary": "京东抽迪士尼门票",
+      "scene": "电商",
+      "threshold": "",
+      "reward": "",
+      "publish_date": "2026-05-03",
+      "start_date": "",
+      "end_date": "2027-05-06",
+      "valid_period": "到5月6日",
+      "date_confidence": "exact",
+      "channel": "",
+      "is_active": true,
+      "confidence": 0.7,
+      "tags": [
+        "首页精选"
+      ],
+      "source_tier": "community",
+      "source_verified_url": true,
+      "rule_traceable": true,
+      "admission_passed": true,
+      "admission_reason": "通过全部准入检查"
+    },
+    {
+      "title": "美团每日抽免单+酒店5折起",
+      "source": "55信用卡",
+      "source_url": "https://www.55card.cn/shequ/51324.html",
+      "fetch_time": "2026-07-28T20:08:18.002892",
+      "bank": "",
+      "card_type": "",
+      "offer_type": "折扣",
+      "offer_desc": "美团每日抽免单+酒店5折起 识别二维码进入活动会场",
+      "offer_summary": "美团每日抽免单+酒店5折起",
+      "scene": "外卖",
+      "threshold": "",
+      "reward": "",
+      "publish_date": "2026-05-03",
+      "start_date": "",
+      "end_date": "",
+      "valid_period": "每日",
+      "date_confidence": "recurring",
+      "channel": "",
+      "is_active": true,
+      "confidence": 0.7,
+      "tags": [
+        "首页精选"
+      ],
+      "source_tier": "community",
+      "source_verified_url": true,
+      "rule_traceable": true,
+      "admission_passed": true,
+      "admission_reason": "通过全部准入检查"
+    },
+    {
+      "title": "关于调整“中信银行颜卡GO主题信用卡”首次取现优惠权益的通知",
+      "source": "中信银行信用卡中心官网",
+      "source_url": "https://creditcard.ecitic.com/gonggao/news_260416.shtml",
+      "fetch_time": "2026-07-28T20:07:39.824787",
+      "bank": "中信银行",
+      "card_type": "",
+      "offer_type": "权益兑换",
+      "offer_desc": "尊敬的客户： 感谢您长期对中信银行信用卡的关注与支持！因业务调整，自2026年6月1日起，我行将对“中信银行颜卡GO主题信用卡”首次取现优惠权益（首次网上取现，免手续费及7天利息）进行调整。现将相关事宜通知如下： 一、权益调整后持卡客户 2026年6月1日起，新申请且成功批核“中信银行颜卡GO主题信用卡”的客户，不再享受Go卡专属取现优惠权益。 二、权益调整前持卡客户 2026年6月1日前批核的“中信银行颜卡GO主题信用卡”的客户，仍享受GO卡专属取现优惠权益，具体权益细则以页面为准。 感谢您一直以来对我行信用卡的支持，如有问题，欢迎致电我行24小时客户服务热线40088-95558咨询。 特此公告。",
+      "offer_summary": "关于调整“中信银行颜卡GO主题信用卡”首次取现优惠权益的通知",
+      "scene": "",
+      "threshold": "",
+      "reward": "",
+      "publish_date": "2026-04-16",
+      "start_date": "2026-06-01",
+      "end_date": "",
+      "valid_period": "2026年6月1日",
+      "date_confidence": "exact",
+      "channel": "",
+      "is_active": true,
+      "confidence": 0.7,
+      "tags": [
+        "银行官方公告"
+      ],
+      "source_tier": "official",
+      "source_verified_url": true,
+      "rule_traceable": true,
+      "admission_passed": true,
+      "admission_reason": "通过全部准入检查"
+    },
+    {
+      "title": "关于调整中信银行国泰航空联名信用卡、中信银行亚洲万里通联名信用卡部分专属权益的公告",
+      "source": "中信银行信用卡中心官网",
+      "source_url": "https://creditcard.ecitic.com/gonggao/news_260415.shtml",
+      "fetch_time": "2026-07-28T20:07:39.880209",
+      "bank": "中信银行",
+      "card_type": "",
+      "offer_type": "折扣/权益兑换",
+      "offer_desc": "尊敬的客户： 感谢您长期以来对中信银行信用卡的关注与支持！近期，我行中信银行国泰航空联名信用卡、中信银行亚洲万里通联名信用卡部分专属权益将有调整，由联名信用卡合作方国泰航空有限公司（以下简称“国泰航空”）提供的部分专属权益将停止服务，具体如下： 一、“旅游/餐膳美食奖励”中“里数兑换租车服务9折优惠”权益将于2026年5月31日10时结束，自该日后，您通过国泰航空相关平台使用“亚洲万里通”里数兑换租车服务时，将不再享受9折折扣优惠。 二、“购买里数及其他优惠”中“延续里数有效期及购买里数8折优惠”权益将于2026年6月30日10时结束，自该日后，您在国泰航空官网办理延续“亚洲万里通”里数有效期及透过“馈赠里赏”购买里数时，将不再享受8折折扣优惠。 本次权益调整仅涉及由国泰航空提供的上述两项专属权益，联名信用卡其他权益及服务保持不变，按原有规则执行。涉及国泰航空提供专属权益，具体以国泰航空官",
+      "offer_summary": "关于调整中信银行国泰航空联名信用卡、中信银行亚洲万里通联名信用卡部分专属权益的公告",
+      "scene": "餐饮",
+      "threshold": "",
+      "reward": "",
+      "publish_date": "2026-04-15",
+      "start_date": "2026-05-31",
+      "end_date": "",
+      "valid_period": "2026年5月31日",
+      "date_confidence": "exact",
+      "channel": "",
+      "is_active": true,
+      "confidence": 0.85,
+      "tags": [
+        "银行官方公告"
+      ],
+      "source_tier": "official",
+      "source_verified_url": true,
+      "rule_traceable": true,
+      "admission_passed": true,
+      "admission_reason": "通过全部准入检查"
+    },
+    {
+      "title": "我是如何在屈臣氏买买买的！|屈臣氏优惠活动大全",
+      "source": "真人范儿",
+      "source_url": "https://www.zrfan.com/773.html",
+      "fetch_time": "2026-07-28T20:08:18.489103",
+      "bank": "光大银行",
+      "card_type": "",
+      "offer_type": "",
+      "offer_desc": "想必很多朋友和石榴一样，都经常去屈臣氏购买美妆个护产品，除了屈臣氏官方或店面活动，我们还可以组合信用卡支付活动，获取最大化优惠。 周二：光大满120-50元（刷卡） 2017年3月7日至2017年5月31日期间的每周二（上午10点至营业结束），光大银行信用... 03月28日 我是如何在屈臣氏买买买的！|屈臣氏优惠活动大全已关闭评论",
+      "offer_summary": "我是如何在屈臣氏买买买的！|屈臣氏优惠活动大全",
+      "scene": "购物",
+      "threshold": "满120元",
+      "reward": "",
+      "publish_date": "2026-03-28",
+      "start_date": "2017-03-07",
+      "end_date": "2017-05-31",
+      "valid_period": "2017年3月7日至2017年5月31日",
+      "date_confidence": "exact",
+      "channel": "",
+      "is_active": true,
+      "confidence": 0.85,
+      "tags": [
+        "每日刷卡指南"
+      ],
+      "source_tier": "community",
+      "source_verified_url": true,
+      "rule_traceable": true,
+      "admission_passed": true,
+      "admission_reason": "通过全部准入检查"
+    },
+    {
+      "title": "关于开展微信多笔立减营销活动相关事宜的公告",
+      "source": "中信银行信用卡中心官网",
+      "source_url": "https://creditcard.ecitic.com/gonggao/news_260320.shtml",
+      "fetch_time": "2026-07-28T20:07:39.933896",
+      "bank": "中信银行",
+      "card_type": "",
+      "offer_type": "权益兑换/立减金/立减",
+      "offer_desc": "尊敬的客户： 为响应国家消费提振的政策，回馈我行信用卡持卡客户，2025年10月26日至2025年11月6日开展了微信促活经营营销活动，得到我行客户的大力支持和参与。 若您已成功参与活动并使用了立减权益，我行将于公告之日起45日后扣减您10个信用卡积分，具体扣除积分的时间以实际操作为准。 如有疑问，欢迎致电中信银行信用卡24小时客户服务热线40088-95558咨询。感谢您的理解和支持！ 特此公告。",
+      "offer_summary": "关于开展微信多笔立减营销活动相关事宜的公告",
+      "scene": "",
+      "threshold": "",
+      "reward": "",
+      "publish_date": "2026-03-20",
+      "start_date": "2025-10-26",
+      "end_date": "2025-11-06",
+      "valid_period": "2025年10月26日至2025年11月6日",
+      "date_confidence": "exact",
+      "channel": "",
+      "is_active": true,
+      "confidence": 0.7,
+      "tags": [
+        "银行官方公告"
+      ],
+      "source_tier": "official",
+      "source_verified_url": true,
+      "rule_traceable": true,
+      "admission_passed": true,
+      "admission_reason": "通过全部准入检查"
+    },
+    {
+      "title": "关于高端信用卡Priority Pass全球机场休息厅权益服务升级的公告",
+      "source": "中信银行信用卡中心官网",
+      "source_url": "https://creditcard.ecitic.com/gonggao/news_260304_2.shtml",
+      "fetch_time": "2026-07-28T20:07:39.986791",
+      "bank": "中信银行",
+      "card_type": "",
+      "offer_type": "权益兑换",
+      "offer_desc": "尊敬的中信银行信用卡客户： 感谢您长期以来对中信银行信用卡的关注与支持！为更好地提升服务质量，我中心将于2026年4月22日（含）起针对高端信用卡Priority Pass（下称“PP卡”）全球机场贵宾厅权益进行优化，具体如下： 一、PP卡全球机场贵宾厅权益适用客户及赠送权益点 1、VISA标准无限卡、VISA东航无限卡主卡及附属卡赠送无限点权益点。每位客户每次携伴限6人次，携伴人次需扣除对应权益点，超出携伴限制人次则无法使用服务。 2、私人银行VISA白金卡主卡及附属卡分别赠送16点权益点及8点权益点。每位客户每次携伴限1人次，携伴人次需扣除对应权益点，超出携伴限制人次或权益点数使用完毕，则无法使用服务。 3、私人银行万事达白金卡主卡及附属卡及其他白金卡不再赠送PP卡全球机场贵宾厅权益。 上述获取权益的信用卡客户将于信用卡激活5个自然日内获取PP卡电子卡及相应权益点，权益点有效期至当年1",
+      "offer_summary": "关于高端信用卡Priority Pass全球机场休息厅权益服务升级的公告",
+      "scene": "境外",
+      "threshold": "",
+      "reward": "",
+      "publish_date": "2026-03-04",
+      "start_date": "2026-04-22",
+      "end_date": "",
+      "valid_period": "2026年4月22日",
+      "date_confidence": "exact",
+      "channel": "",
+      "is_active": true,
+      "confidence": 0.85,
+      "tags": [
+        "银行官方公告"
+      ],
+      "source_tier": "official",
+      "source_verified_url": true,
+      "rule_traceable": true,
+      "admission_passed": true,
+      "admission_reason": "通过全部准入检查"
+    },
+    {
+      "title": "关于中信银行私人银行白金信用卡权益调整的公告",
+      "source": "中信银行信用卡中心官网",
+      "source_url": "https://creditcard.ecitic.com/gonggao/news_260304.shtml",
+      "fetch_time": "2026-07-28T20:07:40.039252",
+      "bank": "中信银行",
+      "card_type": "",
+      "offer_type": "权益兑换",
+      "offer_desc": "尊敬的中信银行信用卡客户： 感谢您长期以来对中信银行信用卡的关注与支持！为更好地提升服务质量，我中心将于2026年4月22日（含）起对中信银行私人银行白金信用卡权益进行调整，具体如下： 自2026年4月22日（含）起，私人银行VISA白金卡和私人银行万事达白金卡申请信用卡时，取消“PP卡全球机场贵宾厅权益”和“体检权益”二选一，更新为： 1、客户选择办理私人银行VISA白金卡，我行赠送PP卡全球机场贵宾厅权益，信用卡激活5个自然日内赠送权益点，主卡赠送16点/年，附属卡赠送8点/年，有效期至当年12月31日。每个自然年初5个自然日内重新获取相应权益点。 2、客户选择办理私人银行万事达白金卡，我行赠送体检权益，信用卡激活5个自然日内赠送权益点，主卡赠送2点，附属卡无赠送权益点，有效期至客户信用卡年费日前一日。每个年费日后5个自然日内重新赠送权益点。 原私人银行VISA白金卡中选择体检权益的客",
+      "offer_summary": "关于中信银行私人银行白金信用卡权益调整的公告",
+      "scene": "境外",
+      "threshold": "",
+      "reward": "",
+      "publish_date": "2026-03-04",
+      "start_date": "2026-04-22",
+      "end_date": "",
+      "valid_period": "2026年4月22日",
+      "date_confidence": "exact",
+      "channel": "",
+      "is_active": true,
+      "confidence": 0.85,
+      "tags": [
+        "银行官方公告"
+      ],
+      "source_tier": "official",
+      "source_verified_url": true,
+      "rule_traceable": true,
+      "admission_passed": true,
+      "admission_reason": "通过全部准入检查"
+    },
+    {
+      "title": "“境外刷Visa卡最高返30%活动”及“Visa留学返现活动”2025年7-12月达标客户公示",
+      "source": "中信银行信用卡中心官网",
+      "source_url": "https://creditcard.ecitic.com/gonggao/news_260203_3.shtml",
+      "fetch_time": "2026-07-28T20:07:40.092467",
+      "bank": "中信银行",
+      "card_type": "",
+      "offer_type": "返现/刷卡金",
+      "offer_desc": "尊敬的中信银行信用卡客户： 感谢您对“境外刷Visa卡最高返30%活动”及“Visa留学返现活动”活动的支持，在2025年7月1日-2025年12月31日期间，针对在笔笔返、高额返、机酒返、留学笔笔返及留学缴费返中获得返现的达标客户进行公示。为保护客户隐私，达标客户仅公示部分卡号信息，具体名单详见对应附件。 附件内达标客户排名不分先后，如遇问题请咨询全国统一客服热线40088-95558。 特此公告。 附件 2025年Visa7月返现公示名单 2025年Visa8月返现公示名单 2025年Visa9月返现公示名单 2025年Visa10月返现公示名单 2025年Visa11月返现公示名单 2025年Visa12月返现公示名单",
+      "offer_summary": "“境外刷Visa卡最高返30%活动”及“Visa留学返现活动”2025年7-12月达标客户公示",
+      "scene": "境外",
+      "threshold": "",
+      "reward": "",
+      "publish_date": "2026-02-03",
+      "start_date": "2025-07-01",
+      "end_date": "2025-12-31",
+      "valid_period": "2025年7月1日-2025年12月31日",
+      "date_confidence": "exact",
+      "channel": "",
+      "is_active": true,
+      "confidence": 0.85,
+      "tags": [
+        "银行官方公告",
+        "多源印证:中信银行信用卡中心官网"
+      ],
+      "source_tier": "official",
+      "source_verified_url": true,
+      "rule_traceable": true,
+      "admission_passed": true,
+      "admission_reason": "通过全部准入检查"
+    },
+    {
+      "title": "每日10点刷卡指南",
+      "source": "真人范儿",
+      "source_url": "https://www.zrfan.com/10hour.html",
+      "fetch_time": "2026-07-28T20:08:18.489199",
+      "bank": "中信银行/华夏银行/银联",
+      "card_type": "",
+      "offer_type": "抽奖",
+      "offer_desc": "2017-1-24周二10点刷卡指南 中信银行：1月23-1月25日10点起，中信银行信用卡官微-福利-新春抢红包，玩H5游戏获取6.6元观看《西游降魔篇》资格（400、600、800个名额）（名额较少，优惠较大） 华夏银行：周二10点起，银联在线支付满5... 01月24日 每日10点刷卡指南已关闭评论",
+      "offer_summary": "每日10点刷卡指南",
+      "scene": "",
+      "threshold": "满5元",
+      "reward": "",
+      "publish_date": "2026-01-24",
+      "start_date": "",
+      "end_date": "",
+      "valid_period": "每日",
+      "date_confidence": "recurring",
+      "channel": "",
+      "is_active": true,
+      "confidence": 0.85,
+      "tags": [
+        "每日刷卡指南"
+      ],
+      "source_tier": "community",
+      "source_verified_url": true,
+      "rule_traceable": true,
+      "admission_passed": true,
+      "admission_reason": "通过全部准入检查"
+    },
+    {
+      "title": "2024-12-30日周一刷卡指南",
+      "source": "真人范儿",
+      "source_url": "https://www.zrfan.com/7742.html",
+      "fetch_time": "2026-07-28T20:08:18.489006",
+      "bank": "光大银行/兴业银行/农业银行/北京银行/工商银行/浙商银行",
+      "card_type": "",
+      "offer_type": "折扣/立减金/立减/返现/刷卡金",
+      "offer_desc": "提醒兴业周周刷惊喜加场；工行9点中石油中石化、9点半爱购8.8、10点猫眼5折；农行11点刷卡金；光大7点瑞幸；北京银行10点周一麦当劳呷哺喜茶等美食茶饮五折，浙商茶饮随机减 https://u.jd.com/s1NxHI7 每日领京东红包 https... 12月29日 2024-12-30日周一刷卡指南已关闭评论",
+      "offer_summary": "2024-12-30日周一刷卡指南",
+      "scene": "加油/电商/观影/餐饮",
+      "threshold": "",
+      "reward": "",
+      "publish_date": "2025-12-29",
+      "start_date": "",
+      "end_date": "",
+      "valid_period": "每日",
+      "date_confidence": "recurring",
+      "channel": "",
+      "is_active": true,
+      "confidence": 0.85,
+      "tags": [
+        "每日刷卡指南"
+      ],
+      "source_tier": "community",
+      "source_verified_url": true,
+      "rule_traceable": true,
+      "admission_passed": true,
+      "admission_reason": "通过全部准入检查"
+    },
+    {
+      "title": "关于修订《中信银行积分计划条款与细则》的公告",
+      "source": "中信银行信用卡中心官网",
+      "source_url": "https://creditcard.ecitic.com/gonggao/news_250908.shtml",
+      "fetch_time": "2026-07-28T20:07:40.199342",
+      "bank": "中信银行",
+      "card_type": "",
+      "offer_type": "",
+      "offer_desc": "尊敬的客户： 为向您提供更优质、高效的金融服务，我中心对现有《中信银行积分计划条款与细则》进行了修订和完善。具体规则见附件。 上述新版《中信银行积分计划条款与细则》（以下简称“积分条款与细则”）将自2025年11月1日起生效，原积分条款与细则同时废止。 特此公告 附件：《中信银行积分计划条款与细则(2025版)》",
+      "offer_summary": "关于修订《中信银行积分计划条款与细则》的公告",
+      "scene": "",
+      "threshold": "",
+      "reward": "",
+      "publish_date": "2025-09-08",
+      "start_date": "2025-11-01",
+      "end_date": "",
+      "valid_period": "2025年11月1日",
+      "date_confidence": "exact",
+      "channel": "",
+      "is_active": true,
+      "confidence": 0.55,
+      "tags": [
+        "银行官方公告"
+      ],
+      "source_tier": "official",
+      "source_verified_url": true,
+      "rule_traceable": true,
+      "admission_passed": true,
+      "admission_reason": "通过全部准入检查"
+    },
+    {
+      "title": "关于调整中信银行颜卡GO主题银联无界白金卡（畅享版/休闲版/酷玩版）权益礼品的公告",
+      "source": "中信银行信用卡中心官网",
+      "source_url": "https://creditcard.ecitic.com/gonggao/news_250801.shtml",
+      "fetch_time": "2026-07-28T20:07:40.308802",
+      "bank": "中信银行/银联",
+      "card_type": "",
+      "offer_type": "权益兑换/满减/立减金/立减",
+      "offer_desc": "尊敬的客户： 感谢您长期以来对中信银行信用卡的关注与支持！我行将自2025年9月25日起对“中信银行颜卡GO主题银联白金卡（畅享版/休闲版/酷玩版）”支付立减权益中的部分礼品进行调整。现将相关事宜通知如下： 一、权益礼品调整内容 1、“月月省钱”的50元档常设礼品现为微信50减5元立减金10张或支付宝50减5元消费红包10张，将调整为微信5000减25元立减金2张或支付宝5000减25元消费红包2张； 2、取消“月月省钱”的25元档常设礼品，即微信满50元减5元立减金5张。 二、调整生效日期 本次规则调整自2025年9月25日（含）起面向所有已获发“GO主题银联白金卡（畅享版/休闲版/酷玩版）”的持卡人生效。所涉及礼品如已抢兑到账，在调整生效后仍可在有效期内正常使用、不受影响。上述规则调整正式生效时，我行将同步调整更新权益细则。 感谢您一直以来对中信银行信用卡的支持，如有问题，欢迎致电中信",
+      "offer_summary": "关于调整中信银行颜卡GO主题银联无界白金卡（畅享版/休闲版/酷玩版）权益礼品的公告",
+      "scene": "",
+      "threshold": "满50元",
+      "reward": "5元",
+      "publish_date": "2025-08-01",
+      "start_date": "2025-09-25",
+      "end_date": "",
+      "valid_period": "2025年9月25日",
+      "date_confidence": "exact",
+      "channel": "支付宝",
+      "is_active": true,
+      "confidence": 0.85,
+      "tags": [
+        "银行官方公告"
+      ],
+      "source_tier": "official",
+      "source_verified_url": true,
+      "rule_traceable": true,
+      "admission_passed": true,
+      "admission_reason": "通过全部准入检查"
+    }
+  ]
+};
+
+(function() {
+    const data = OFFER_DATA;
+    allOffers = data.items || [];
+    initFilters();
+    renderStats(data);
+    renderTierTabs();
+    renderBankTabs();
+    renderOffers();
+})();
+
+function renderStats(data) {
+    const banks = new Set(allOffers.map(o => o.bank).filter(Boolean));
+    const sources = new Set(allOffers.map(o => o.source).filter(Boolean));
+    const avgConf = allOffers.length ? (allOffers.reduce((s, o) => s + (o.confidence||0), 0) / allOffers.length) : 0;
+    const officialCount = allOffers.filter(o => o.source_tier === 'official').length;
+    const exactDate = allOffers.filter(o => o.date_confidence === 'exact').length;
+    const traceableCount = allOffers.filter(o => o.rule_traceable).length;
+
+    document.getElementById('stats').innerHTML = `
+        <div class="stat-card"><div class="num">${allOffers.length}</div><div class="label">已通过准入的优惠信息</div></div>
+        <div class="stat-card"><div class="num">${sources.size}</div><div class="label">数据来源站点</div></div>
+        <div class="stat-card"><div class="num">${banks.size}</div><div class="label">覆盖银行数</div></div>
+        <div class="stat-card"><div class="num">${officialCount}</div><div class="label">银行官方来源条目</div></div>
+        <div class="stat-card"><div class="num">${traceableCount}</div><div class="label">规则可溯源条目</div></div>
+        <div class="stat-card"><div class="num">${exactDate}</div><div class="label">精确有效期条目</div></div>
+        <div class="stat-card"><div class="num">${(avgConf*100).toFixed(0)}%</div><div class="label">平均置信度</div></div>
+    `;
+}
+
+function renderTierTabs() {
+    const tierCount = {};
+    allOffers.forEach(o => { tierCount[o.source_tier] = (tierCount[o.source_tier]||0) + 1; });
+    const order = ['official', 'structured', 'community', 'unknown'];
+    const tabsEl = document.getElementById('tierTabs');
+    tabsEl.innerHTML = `<div class="tab active" onclick="selectTier('', this)">全部来源 (${allOffers.length})</div>` +
+        order.filter(t => tierCount[t]).map(t =>
+            `<div class="tab" onclick="selectTier('${t}', this)">${TIER_LABEL[t]} (${tierCount[t]})</div>`
+        ).join('');
+}
+
+function selectTier(tier, el) {
+    currentTier = tier;
+    document.querySelectorAll('#tierTabs .tab').forEach(t => t.classList.remove('active'));
+    el.classList.add('active');
+    renderOffers();
+}
+
+function initFilters() {
+    const types = new Set();
+    const scenes = new Set();
+    const sources = new Set();
+    allOffers.forEach(o => {
+        (o.offer_type||'').split('/').forEach(t => t && types.add(t));
+        (o.scene||'').split('/').forEach(s => s && scenes.add(s));
+        if (o.source) sources.add(o.source);
+    });
+    const typeSel = document.getElementById('typeFilter');
+    types.forEach(t => typeSel.innerHTML += `<option value="${t}">${t}</option>`);
+    const sceneSel = document.getElementById('sceneFilter');
+    scenes.forEach(s => sceneSel.innerHTML += `<option value="${s}">${s}</option>`);
+    const sourceSel = document.getElementById('sourceFilter');
+    sources.forEach(s => sourceSel.innerHTML += `<option value="${s}">${s}</option>`);
+}
+
+function renderBankTabs() {
+    const bankCount = {};
+    allOffers.forEach(o => {
+        const key = o.bank || '未识别银行/综合';
+        bankCount[key] = (bankCount[key]||0) + 1;
+    });
+    const sorted = Object.entries(bankCount).sort((a,b) => b[1]-a[1]);
+    const tabsEl = document.getElementById('bankTabs');
+    tabsEl.innerHTML = `<div class="tab active" data-bank="" onclick="selectBank('', this)">全部 (${allOffers.length})</div>` +
+        sorted.map(([bank, count]) => `<div class="tab" data-bank="${bank}" onclick="selectBank('${bank.replace(/'/g,"\\'")}', this)">${bank} (${count})</div>`).join('');
+}
+
+function selectBank(bank, el) {
+    currentBank = bank;
+    document.querySelectorAll('#bankTabs .tab').forEach(t => t.classList.remove('active'));
+    el.classList.add('active');
+    renderOffers();
+}
+
+function renderOffers() {
+    const q = document.getElementById('searchInput').value.toLowerCase();
+    const typeF = document.getElementById('typeFilter').value;
+    const sceneF = document.getElementById('sceneFilter').value;
+    const sourceF = document.getElementById('sourceFilter').value;
+
+    let filtered = allOffers.filter(o => {
+        const bankKey = o.bank || '未识别银行/综合';
+        if (currentBank && bankKey !== currentBank) return false;
+        if (currentTier && o.source_tier !== currentTier) return false;
+        if (typeF && !(o.offer_type||'').includes(typeF)) return false;
+        if (sceneF && !(o.scene||'').includes(sceneF)) return false;
+        if (sourceF && o.source !== sourceF) return false;
+        if (q) {
+            const text = `${o.title} ${o.offer_desc} ${o.bank}`.toLowerCase();
+            if (!text.includes(q)) return false;
+        }
+        return true;
+    });
+
+    document.getElementById('offerCount').textContent = filtered.length;
+
+    const grid = document.getElementById('offerGrid');
+    if (filtered.length === 0) {
+        grid.innerHTML = '<div class="empty-state">😕 没有匹配的优惠信息，换个关键词试试</div>';
+        return;
+    }
+
+    grid.innerHTML = filtered.map(o => renderCard(o)).join('');
+}
+
+function confClass(c) {
+    if (c >= 0.8) return 'conf-high';
+    if (c >= 0.6) return 'conf-mid';
+    return 'conf-low';
+}
+
+function renderCard(o) {
+    const pills = [];
+    if (o.bank) pills.push(`<span class="pill pill-bank">🏦 ${o.bank}</span>`);
+    if (o.offer_type) pills.push(`<span class="pill pill-type">🏷️ ${o.offer_type}</span>`);
+    if (o.scene) pills.push(`<span class="pill pill-scene">📍 ${o.scene}</span>`);
+    if (o.threshold) pills.push(`<span class="pill pill-threshold">🎯 ${o.threshold}</span>`);
+    if (o.reward) pills.push(`<span class="pill pill-reward">💰 ${o.reward}</span>`);
+    if (o.channel) pills.push(`<span class="pill pill-channel">📱 ${o.channel}</span>`);
+
+    // 有效期展示：优先展示精确起止日期，否则展示文字描述（如"长期有效"）
+    let validityText = '';
+    if (o.start_date || o.end_date) {
+        validityText = `${o.start_date || '?'} ~ ${o.end_date || '?'}`;
+    } else if (o.valid_period) {
+        validityText = o.valid_period;
+    } else {
+        validityText = '未标注，请点击原文核实';
+    }
+    const dateConfBadge = dateConfClass(o.date_confidence);
+    const tierClass = TIER_CLASS[o.source_tier] || 'tier-unknown';
+    const tierLabel = TIER_LABEL[o.source_tier] || o.source_tier || '未知来源';
+
+    return `<div class="offer-card">
+        <div class="card-title">${escapeHtml(o.title)}</div>
+        <span class="tier-badge ${tierClass}">${tierLabel}</span>
+        <div class="card-desc">${escapeHtml(o.offer_desc || '')}</div>
+        <div class="meta-row">${pills.join('')}</div>
+        <div class="date-row">
+            <span class="date-item">📅 发布日期: <b>${o.publish_date || '未知'}</b></span>
+            <span class="date-item">⏳ 优惠有效期: <b>${escapeHtml(validityText)}</b>${dateConfBadge}</span>
+        </div>
+        <div class="card-footer">
+            <span>来源: <a href="${o.source_url}" target="_blank">${o.source}</a></span>
+            <span class="confidence-bar"><span class="confidence-dot ${confClass(o.confidence)}"></span>置信度 ${(o.confidence*100).toFixed(0)}%</span>
+        </div>
+    </div>`;
+}
+
+function dateConfClass(dc) {
+    if (dc === 'exact') return ' <span class="date-tag date-tag-exact">精确</span>';
+    if (dc === 'recurring') return ' <span class="date-tag date-tag-recurring">循环活动</span>';
+    if (dc === 'publish_fallback') return ' <span class="date-tag date-tag-fallback">推算</span>';
+    return ' <span class="date-tag date-tag-unknown">待核实</span>';
+}
+
+function escapeHtml(str) {
+    const div = document.createElement('div');
+    div.textContent = str || '';
+    return div.innerHTML;
+}
+</script>
+</body>
+</html>
